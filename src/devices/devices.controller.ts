@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch, // NOUVEAU
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -14,6 +15,7 @@ import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../common/guards/roles.guard.js';
 import { DevicesService } from './devices.service.js';
 import { CreateDeviceDto } from './dto/create-device.dto.js';
+import { UpdateDeviceDto } from './dto/update-device.dto.js'; // NOUVEAU
 
 @Controller('devices')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -28,6 +30,12 @@ export class DevicesController {
   @Get()
   findAll() {
     return this.devicesService.findAll();
+  }
+
+  // NOUVEAU : toute cette route
+  @Patch(':id')
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateDeviceDto) {
+    return this.devicesService.update(id, dto);
   }
 
   @Delete(':id')
