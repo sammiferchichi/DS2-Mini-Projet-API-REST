@@ -7,6 +7,7 @@ import { UsersModule } from './users/users.module.js';
 import { PartsModule } from './parts/parts.module.js';
 import { DevicesModule } from './devices/devices.module.js';
 import { InterventionsModule } from './interventions/interventions.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { InterventionsModule } from './interventions/interventions.module.js';
     PartsModule,
     DevicesModule,
     InterventionsModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
