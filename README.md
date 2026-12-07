@@ -1,132 +1,111 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# DS2 Mini-Projet : API REST de réparation d'appareils électroniques
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend d'une société de réparation et de reconditionnement d'appareils électroniques.
+Projet réalisé par Ferchichi Sami dans le cadre du DS2 (1ère M-ISIDS).
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Stack technique
 
-## Description
+- NestJS + TypeScript
+- MySQL + TypeORM
+- Authentification JWT, mots de passe hachés avec bcrypt
+- Autorisation par rôles (Guards)
+- Validation des données avec des DTOs (class-validator)
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Prérequis
 
-## Project setup
+- Node.js
+- MySQL (XAMPP, WAMP ou service MySQL)
+
+## Installation
 
 ```bash
-$ npm install
+git clone https://github.com/sammiferchichi/DS2-Mini-Projet-API-REST.git
+cd DS2-Mini-Projet-API-REST
+npm install
 ```
 
-## Compile and run the project
+## Configuration
+
+Crée la base de données dans MySQL :
+
+```sql
+CREATE DATABASE repair_shop;
+```
+
+Crée un fichier `.env` à la racine du projet :
+
+```
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASS=
+DB_NAME=repair_shop
+JWT_SECRET=une_cle_secrete
+```
+
+Les tables sont créées automatiquement au démarrage (`synchronize: true`, réservé au développement).
+
+## Lancement
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm run start:dev
 ```
 
-## Run tests
+L'API est disponible sur `http://localhost:3000`.
 
-```bash
-# unit tests
-$ npm run test
+## Créer le premier administrateur
 
-# e2e tests
-$ npm run test:e2e
+L'inscription crée toujours un technicien (`TECH`) par défaut. Pour obtenir le premier admin :
 
-# test coverage
-$ npm run test:cov
+1. `POST /auth/register` pour créer un compte
+2. Dans MySQL :
+
+```sql
+UPDATE `user` SET role = 'ADMIN' WHERE email = 'admin@test.com';
 ```
 
-## Deployment
+3. `POST /auth/login` pour obtenir un nouveau token avec le rôle ADMIN
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## Endpoints
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Les routes protégées demandent le header `Authorization: Bearer <token>`.
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+| Méthode | Route | Accès |
+|---|---|---|
+| POST | `/auth/register` | Public (créer un ADMIN : admin connecté seulement) |
+| POST | `/auth/login` | Public |
+| GET | `/users/profile` | ADMIN |
+| GET | `/parts` | Utilisateur connecté |
+| POST | `/parts` | ADMIN |
+| PATCH | `/parts/:id` | ADMIN |
+| DELETE | `/parts/:id` | ADMIN |
+| POST | `/devices` | Utilisateur connecté |
+| GET | `/devices` | Utilisateur connecté |
+| DELETE | `/devices/:id` | ADMIN |
+| POST | `/interventions` | TECH uniquement |
+| PATCH | `/devices/:id` | Utilisateur connecté (statut et état de l'appareil) |
+
+### Création d'une intervention
+
+`POST /interventions`
+
+```json
+{
+  "deviceId": 1,
+  "description": "Écran cassé",
+  "partIds": [1]
+}
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Dans une transaction : le technicien du token est l'auteur, le stock de chaque pièce est vérifié puis décrémenté (erreur 400 si insuffisant), et l'appareil passe en `REPAIRING`.
 
-## Observability
+## Scénario de test
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+1. Inscription d'un technicien, puis login
+2. `POST /parts` avec le token technicien : **403**
+3. Login en admin, `POST /parts` `{ "name": "Écran OLED", "stock": 10, "price": 120 }` : **201**
+4. Le technicien enregistre un iPhone : `POST /devices`
+5. Le technicien crée une intervention avec l'Écran OLED : **201**
+6. L'iPhone est en `REPAIRING` et le stock de l'Écran OLED passe à **9**
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
-```
-
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand:
-
-```bash
-$ npm install @nestjs/observe
-```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Une collection Postman est disponible dans le dossier `docs/`.
