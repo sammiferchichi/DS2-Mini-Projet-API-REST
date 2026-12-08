@@ -1,7 +1,7 @@
 # DS2 Mini-Projet : API REST de réparation d'appareils électroniques
 
 Backend d'une société de réparation et de reconditionnement d'appareils électroniques.
-Projet réalisé par Ferchichi Sami dans le cadre du DS2 (1ère M-ISIDS).
+Projet réalisé :  par Ferchichi Sami dans le cadre du DS2 (1ère M-ISIDS).
 
 ## Stack technique
 
