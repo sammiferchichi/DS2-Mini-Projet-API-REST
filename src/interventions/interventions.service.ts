@@ -31,7 +31,8 @@ export class InterventionsService {
         ? await manager.find(SparePart, { where: { id: In(ids) } })
         : [];
       if (parts.length !== ids.length) {
-        throw new NotFoundException('Pièce introuvable');
+       // throw new NotFoundException('Pièce introuvable');
+       throw new BadRequestException('Pièce introuvable');
       }
 
       for (const part of parts) {
