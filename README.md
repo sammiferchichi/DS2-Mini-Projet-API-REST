@@ -108,4 +108,4 @@ Dans une transaction : le technicien du token est l'auteur, le stock de chaque p
 5. Le technicien crée une intervention avec l'Écran OLED : **201**
 6. L'iPhone est en `REPAIRING` et le stock de l'Écran OLED passe à **9**
 
-Une collection Postman est disponible dans le dossier `docs/`.
+Une collection Postman / httpie / bruno  est disponible dans le dossier `docs/`.
